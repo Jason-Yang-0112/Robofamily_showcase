@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoboFamily Showcase</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Editor Toolbar (Hidden by default; enable via ?edit=1) -->
+  <div id="editor-toolbar" class="editor-toolbar is-hidden">
+    <button id="toggle-edit-btn" class="tool-btn" type="button">✎ Edit Mode</button>
+    <button id="export-data-btn" class="tool-btn tool-btn-primary is-hidden" type="button">⬇ Export data.js</button>
+    <button id="reset-draft-btn" class="tool-btn tool-btn-danger is-hidden" type="button">↺ Reset Draft</button>
+  </div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="hero-eyebrow">AR / VR Automation Ecosystem</span>
+      <h1>RoboFamily</h1>
+      <p class="hero-subtitle">Precision Automated Testing Stations &amp; Custom Glasses Jigs</p>
+      <div class="hero-stats">
+        <div class="stat-pill"><strong id="hero-stations-count">8</strong> Automated Stations</div>
+        <div class="stat-pill"><strong id="hero-jigs-count">8</strong> Custom Glasses Jigs</div>
+        <div class="stat-pill">Optical &middot; Acoustic &middot; Mechanical</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Filter & Search Bar -->
+    <section class="controls-bar" aria-label="Filter and search">
+      <div class="filter-tabs" role="tablist">
+        <button class="filter-tab is-active" type="button" data-filter="all" role="tab" aria-selected="true">All</button>
+        <button class="filter-tab" type="button" data-filter="stations" role="tab" aria-selected="false">Automated Stations</button>
+        <button class="filter-tab" type="button" data-filter="jigs" role="tab" aria-selected="false">Glasses Jigs</button>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">&#128269;</span>
+        <input id="search-input" class="search-input" type="search" placeholder="Search stations, jigs, specs..." aria-label="Search stations and jigs" />
+        <button id="clear-search-btn" class="clear-search-btn is-hidden" type="button" aria-label="Clear search">&times;</button>
+      </div>
+    </section>
+
+    <!-- Section 1: Automated Stations -->
+    <section id="stations-section" class="group">
+      <div class="group-header">
+        <h2>Automated Stations</h2>
+        <span id="stations-count" class="count-badge">0 Stations</span>
+      </div>
+      <div id="stations-grid" class="card-grid"></div>
+    </section>
+
+    <!-- Section 2: Glasses Jigs -->
+    <section id="jigs-section" class="group">
+      <div class="group-header">
+        <h2>Glasses Jigs</h2>
+        <span id="jigs-count" class="count-badge">0 Types</span>
+      </div>
+      <div id="jigs-grid" class="card-grid"></div>
+    </section>
+
+    <!-- Empty Search State -->
+    <div id="empty-state" class="empty-state is-hidden">
+      <p>No matching stations or jigs found.</p>
+      <button id="empty-reset-btn" class="tool-btn" type="button">Reset Filters</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>RoboFamily Showcase &middot; Precision AR/VR Testing &amp; Automation</p>
+  </footer>
+
+  <div id="backdrop" class="backdrop"></div>
+
+  <!-- Expanded Card Modal -->
+  <article id="expanded-card" class="expanded-card" aria-hidden="true">
+    <button id="modal-close" class="close-btn" aria-label="Close">&times;</button>
+
+    <div id="modal-visual" class="card-visual expanded-visual"></div>
+
+    <div id="modal-media-bar" class="media-bar">
+      <p id="modal-caption" class="media-caption"></p>
+      <div id="modal-thumbs" class="media-thumbs"></div>
+    </div>
+
+    <div class="card-body">
+      <!-- View Mode -->
+      <div id="view-content">
+        <span id="modal-tag" class="card-tag"></span>
+        <h3 id="modal-title" class="card-title"></h3>
+        <p id="modal-summary" class="card-summary"></p>
+
+        <div class="expanded-details">
+          <hr class="divider" />
+          <h4>Overview &amp; Technical Specifications</h4>
+          <p id="modal-description" class="detail-desc"></p>
+          <ul id="modal-specs" class="spec-list"></ul>
+        </div>
+      </div>
+
+      <!-- Edit Mode Form -->
+      <form id="edit-form" class="edit-form is-hidden">
+        <div class="form-row-2">
+          <label class="form-field">
+            <span>Tag</span>
+            <input id="edit-tag" type="text" required />
+          </label>
+          <label class="form-field">
+            <span>Title</span>
+            <input id="edit-title" type="text" required />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Card Summary</span>
+          <input id="edit-summary" type="text" />
+        </label>
+
+        <label class="form-field">
+          <span>Cover Image Path (e.g., assets/stations/robocal-cover.png)</span>
+          <input id="edit-cover" type="text" placeholder="Leave blank to use default gradient" />
+        </label>
+
+        <label class="form-field">
+          <span>Detailed Description (Press Enter for new paragraphs)</span>
+          <textarea id="edit-description" rows="4"></textarea>
+        </label>
+
+        <label class="form-field">
+          <span>Technical Specifications (One item per line)</span>
+          <textarea id="edit-specs" rows="4" placeholder="e.g.&#10;Repeatability: ±0.02 mm&#10;Quick-release jig interface"></textarea>
+        </label>
+
+        <div class="form-field">
+          <div class="gallery-editor-header">
+            <span>Gallery Media (Images &amp; Videos)</span>
+            <button id="add-media-btn" type="button" class="mini-btn">+ Add Media</button>
+          </div>
+          <div id="edit-gallery-list" class="gallery-editor-list"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="tool-btn tool-btn-primary">Apply Changes</button>
+          <button id="cancel-edit-btn" type="button" class="tool-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </article>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <button id="lightbox-close" class="lightbox-close" aria-label="Close image zoom">&times;</button>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+    <p id="lightbox-caption" class="lightbox-caption"></p>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
